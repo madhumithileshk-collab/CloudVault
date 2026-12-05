@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in · CloudVault{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+  <a class="brand auth-brand" href="{% url 'login' %}"><span class="brand-icon">☁</span> CloudVault</a>
+  <div class="eyebrow">YOUR SPACE IN THE CLOUD</div><h1>Welcome back</h1><p class="muted">Sign in to access your files from anywhere.</p>
+  {% if messages %}{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% endif %}
+  <form method="post" class="auth-form">{% csrf_token %}
+    {% if form.errors %}<div class="error">Please check your username and password.</div>{% endif %}
+    <label>Username</label>{{ form.username }}
+    <label>Password</label>{{ form.password }}
+    <button class="primary full" type="submit">Sign in <span>→</span></button>
+  </form>
+  <p class="auth-foot">New to CloudVault? <a href="{% url 'register' %}">Create an account</a></p>
+</section>
+{% endblock %}

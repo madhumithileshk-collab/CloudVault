@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My Files · CloudVault{% endblock %}
+{% block content %}
+<header class="topbar"><div><div class="eyebrow">PERSONAL WORKSPACE</div><h1>My Files</h1><p class="muted">Keep everything organized in one secure place.</p></div><div class="top-avatar">{{ user.username|first|upper }}</div></header>
+{% if messages %}<div class="messages">{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}</div>{% endif %}
+<section class="stats">
+  <article class="stat-card"><div class="stat-icon purple">▤</div><div><small>Total files</small><strong>{{ file_count }}</strong></div></article>
+  <article class="stat-card"><div class="stat-icon blue">☁</div><div><small>Storage used</small><strong>{{ used_mb }} <em>MB</em></strong></div></article>
+  <article class="stat-card"><div class="stat-icon green">✓</div><div><small>Account status</small><strong class="status">Active</strong></div></article>
+</section>
+<section class="files-section">
+  <div class="section-heading"><div><h2>Recent files</h2><p class="muted">Your latest uploads appear here.</p></div><button class="primary" onclick="document.getElementById('file-picker').click()">＋ Upload file</button></div>
+  <form id="upload-form" method="post" action="{% url 'upload' %}" enctype="multipart/form-data" class="upload-form">{% csrf_token %}
+    <input id="file-picker" type="file" name="file" required onchange="document.getElementById('upload-form').submit()">
+  </form>
+  <div class="search-wrap"><span>⌕</span><input id="file-search" type="search" placeholder="Search files by name..." aria-label="Search files"></div>
+  <div class="file-list">
+    <div class="file-row file-head"><span>NAME</span><span>TYPE</span><span>SIZE</span><span>UPLOADED</span><span>ACTIONS</span></div>
+    {% for item in files %}
+    <div class="file-row file-item" data-name="{{ item.title|lower }}">
+      <div class="file-name"><span class="file-icon">{{ item.extension|slice:":3"|upper }}</span><b>{{ item.title }}</b></div>
+      <span class="file-type">{{ item.extension|upper }}</span><span>{{ item.size_label }}</span><span>{{ item.uploaded_at|date:"d M Y" }}</span>
+      <div class="actions"><a href="{% url 'download_file' item.pk %}" title="Download">↓</a><form method="post" action="{% url 'delete_file' item.pk %}" onsubmit="return confirm('Delete this file?')">{% csrf_token %}<button title="Delete" type="submit">×</button></form></div>
+    </div>
+    {% empty %}
+    <div class="empty-state"><div class="empty-cloud">☁</div><h3>Your cloud is looking clear</h3><p>Upload your first file to get started.</p><button class="primary" onclick="document.getElementById('file-picker').click()">Upload your first file</button></div>
+    {% endfor %}
+    <div id="no-results" class="empty-small" hidden>No files match your search.</div>
+  </div>
+  <p class="footnote">Local development storage · Maximum upload size: 25 MB per file</p>
+</section>
+{% endblock %}
